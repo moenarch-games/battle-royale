@@ -86,6 +86,22 @@ command, reconnect and snapshot framing surrounds the mode bytes documented in
 `BATTLE_ROYALE_DRAIN_GRACE_MS` and `BATTLE_ROYALE_ROUTE_PREFIX`. Status cannot mutate
 gameplay. Brief disconnects do not eliminate; session retirement does.
 
+### Invite mode: a match on your own computer (#61)
+
+`BATTLE_ROYALE_INVITE=1` lets friends on other networks join without a server or an open
+router port ([mmorpg #1418](https://github.com/moenarch-games/mmorpg/issues/1418)). Once
+serving, each configured match registers a lobby with the `https://moenarch.com` setup
+service and attaches `game-server`'s WebRTC host to that same match (direct-first ICE, the
+setup service's TURN credentials as fallback); it starts no second tick loop. The host prints
+one line per match, `Match 1: lobby <code> — make its invite link at
+https://moenarch.com/mmorpg-arena.html?…`; that page makes the shareable link to the MMORPG
+browser client. The WebTransport listener binds loopback in this mode, and invite mode does not
+combine with `BATTLE_ROYALE_RECOVERY_DIR`. The arena saves nothing, so any lobby participant may
+play, up to the lobby's 16 seats. A lobby that ends is replaced and a new line printed.
+`BATTLE_ROYALE_WEBRTC_BIND_IP` picks the WebRTC interface (default: the default route's);
+`BATTLE_ROYALE_TEST_SETUP_ENDPOINT=http://127.0.0.1:<port>` is for loopback tests only. The
+MMORPG repository's `scripts/host-arena.sh` builds and starts this mode in one command.
+
 ## Evidence
 
 ```sh

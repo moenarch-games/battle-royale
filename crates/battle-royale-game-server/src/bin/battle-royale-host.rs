@@ -1,9 +1,10 @@
 use battle_royale_core::BattleMatchId;
-use battle_royale_game_server::{HostedMatch, build_match_entries, build_match_host};
+use battle_royale_game_server::{HostedMatch, build_match_entries, build_match_host, invite};
 use game_server::{
-    BrowserRoutePrefix, DEFAULT_HOST_STATUS_PORT, DEFAULT_RECONNECT_GRACE_TICKS,
+    BrowserRoutePrefix, DEFAULT_HOST_STATUS_PORT, DEFAULT_RECONNECT_GRACE_TICKS, LiveMatchHost,
     MatchHostRecoveryConfig, MatchHostStatusConfig, MatchHostWebTransportConfig,
     RejectMatchControlService, prepare_match_host_for_recovery,
+    serve_live_match_host_with_status_and_control_and_shutdown,
     serve_match_host_with_status_and_control_and_shutdown,
     serve_prepared_match_host_with_status_and_control_and_shutdown,
 };
@@ -44,6 +45,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let certificate_pem = PathBuf::from(read_string("BATTLE_ROYALE_CERT_PEM", "cert.pem")?);
     let private_key_pem = PathBuf::from(read_string("BATTLE_ROYALE_KEY_PEM", "key.pem")?);
     let recovery_directory = read_optional_path("BATTLE_ROYALE_RECOVERY_DIR")?;
+    let invite_mode = read_flag("BATTLE_ROYALE_INVITE")?;
     let route_prefix = BrowserRoutePrefix::new(read_string(
         "BATTLE_ROYALE_ROUTE_PREFIX",
         DEFAULT_ROUTE_PREFIX,
@@ -54,7 +56,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let transport_config = MatchHostWebTransportConfig {
         port,
-        bind_ip: None,
+        // Invited players arrive over WebRTC; the WebTransport listener stays on this
+        // computer, so an invite host opens no port to the internet.
+        bind_ip: invite_mode.then(|| std::net::Ipv4Addr::LOCALHOST.into()),
         certificate_pem,
         private_key_pem,
         route_prefix,
@@ -64,6 +68,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let status_config = MatchHostStatusConfig { port: status_port };
 
     if let Some(directory) = recovery_directory {
+        if invite_mode {
+            return Err(ConfigError(
+                "BATTLE_ROYALE_INVITE does not combine with BATTLE_ROYALE_RECOVERY_DIR".to_owned(),
+            )
+            .into());
+        }
         let matches = build_match_entries(match_ids)?;
         let max_matches = matches.len();
         let prepared = prepare_match_host_for_recovery(
@@ -75,6 +85,22 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .await?;
         serve_prepared_match_host_with_status_and_control_and_shutdown(
             prepared,
+            RejectMatchControlService,
+            transport_config,
+            status_config,
+            shutdown_receiver,
+        )
+        .await?;
+    } else if invite_mode {
+        // Invite mode (#61): each match also becomes a moenarch.com lobby whose guests
+        // join that same served match over WebRTC.
+        invite::setup_endpoint().map_err(ConfigError)?;
+        let host = LiveMatchHost::new(build_match_host(match_ids.clone(), reconnect_grace_ticks)?);
+        for hosted in match_ids {
+            tokio::spawn(invite::share(host.clone(), hosted));
+        }
+        serve_live_match_host_with_status_and_control_and_shutdown(
+            host,
             RejectMatchControlService,
             transport_config,
             status_config,
@@ -135,6 +161,15 @@ fn read_string(name: &str, default: &str) -> Result<String, ConfigError> {
         Ok(value) => Ok(value),
         Err(env::VarError::NotPresent) => Ok(default.to_owned()),
         Err(error) => Err(ConfigError(format!("{name} is invalid: {error}"))),
+    }
+}
+
+/// An opt-in switch: unset or `0` is off, `1` is on.
+fn read_flag(name: &str) -> Result<bool, ConfigError> {
+    match env::var(name).as_deref() {
+        Err(env::VarError::NotPresent) | Ok("" | "0") => Ok(false),
+        Ok("1") => Ok(true),
+        _ => Err(ConfigError(format!("{name} must be 1 or 0"))),
     }
 }
 
