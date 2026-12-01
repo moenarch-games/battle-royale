@@ -9,7 +9,7 @@ publish.workspace = true
 [dependencies]
 battle-royale-core.workspace = true
 battle-royale-protocol.workspace = true
-game-server.workspace = true
+game-server = { workspace = true, features = ["webrtc-transport"] }
 tokio.workspace = true
 
 [lints]

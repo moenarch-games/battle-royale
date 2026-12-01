@@ -10,6 +10,8 @@ use game_server::{
 };
 use std::collections::BTreeMap;
 
+pub mod invite;
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum MatchHostBuildError {
     Empty,
