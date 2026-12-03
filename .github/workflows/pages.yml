@@ -60,7 +60,7 @@ jobs:
         run: python3 tests/smoke_public_pages.py
       - name: Keep browser screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pages-browser-smoke
           path: artifacts/pages-smoke/
