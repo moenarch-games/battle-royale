@@ -3,10 +3,10 @@ use battle_royale_game_server::BattleRoyaleGameServerAdapter;
 use battle_royale_protocol::{decode_canonical_snapshot, decode_snapshot, encode_command};
 use game_server::GameSimulation;
 
-// Format 2 includes the complete shared MMORPG zone, replacing the old 8 KiB baseline for
-// the retired integer-only player records. The zone at mmorpg ba10b9ae (u32 item IDs,
-// per-creature random streams, data-driven quests) makes it 36,074 bytes at fresh capacity.
-const CANONICAL_SNAPSHOT_BUDGET_BYTES: usize = 40 * 1024;
+// The MMORPG canonical record adds 36 appearance bytes, two bytes for the empty rare
+// list, and one byte for the empty taught-ability list per fresh player. The same 100-player
+// fixture grew from 39,104 to 43,004 bytes. Account for the new fields with the same headroom.
+const CANONICAL_SNAPSHOT_BUDGET_BYTES: usize = 40 * 1024 + 39 * MAX_PLAYERS_PER_MATCH;
 const PLAYER_SNAPSHOT_BUDGET_BYTES: usize = 4 * 1024;
 const DETERMINISM_TICKS: usize = 512;
 

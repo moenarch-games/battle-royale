@@ -1148,7 +1148,7 @@ dependencies = [
 [[package]]
 name = "mmorpg-core"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#a8c9a9bd37e6bb92e53331b2bc292940b18ce62a"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
 dependencies = [
  "libm",
  "serde",
@@ -1162,7 +1162,7 @@ dependencies = [
 [[package]]
 name = "mmorpg-protocol"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#a8c9a9bd37e6bb92e53331b2bc292940b18ce62a"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
 dependencies = [
  "mmorpg-core",
 ]
@@ -1315,7 +1315,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 [[package]]
 name = "physics-engine"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/physics-engine?branch=main#79fee1674e209a0585004ae55daec710c1cb89c8"
+source = "git+https://github.com/moritzbrantner/physics-engine?branch=main#94f40c8a13c57dfaa66a08934c78acc908e32e5d"
 dependencies = [
  "bvh-kernels",
  "geometry-kernels",
@@ -2116,7 +2116,7 @@ dependencies = [
 [[package]]
 name = "sim-combat"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#a8c9a9bd37e6bb92e53331b2bc292940b18ce62a"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
 dependencies = [
  "sim-foundation",
  "strum",
@@ -2125,7 +2125,7 @@ dependencies = [
 [[package]]
 name = "sim-foundation"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#a8c9a9bd37e6bb92e53331b2bc292940b18ce62a"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
 dependencies = [
  "libm",
  "physics-engine",
@@ -2136,7 +2136,7 @@ dependencies = [
 [[package]]
 name = "sim-movement"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#a8c9a9bd37e6bb92e53331b2bc292940b18ce62a"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
 dependencies = [
  "libm",
  "sim-foundation",
