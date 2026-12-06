@@ -1,12 +1,9 @@
 use battle_royale_core::BattleMatchId;
 use battle_royale_game_server::{HostedMatch, build_match_entries, build_match_host, invite};
 use game_server::{
-    BrowserRoutePrefix, DEFAULT_HOST_STATUS_PORT, DEFAULT_RECONNECT_GRACE_TICKS, LiveMatchHost,
-    MatchHostRecoveryConfig, MatchHostStatusConfig, MatchHostWebTransportConfig,
-    RejectMatchControlService, prepare_match_host_for_recovery,
-    serve_live_match_host_with_status_and_control_and_shutdown,
-    serve_match_host_with_status_and_control_and_shutdown,
-    serve_prepared_match_host_with_status_and_control_and_shutdown,
+    BrowserRoutePrefix, DEFAULT_HOST_STATUS_PORT, DEFAULT_RECONNECT_GRACE_TICKS, HostSource,
+    LiveMatchHost, MatchHostRecoveryConfig, MatchHostServer, MatchHostStatusConfig,
+    MatchHostWebTransportConfig, prepare_match_host_for_recovery,
 };
 use std::env;
 use std::error::Error;
@@ -67,7 +64,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     };
     let status_config = MatchHostStatusConfig { port: status_port };
 
-    if let Some(directory) = recovery_directory {
+    let host: HostSource<_> = if let Some(directory) = recovery_directory {
         if invite_mode {
             return Err(ConfigError(
                 "BATTLE_ROYALE_INVITE does not combine with BATTLE_ROYALE_RECOVERY_DIR".to_owned(),
@@ -76,21 +73,14 @@ async fn main() -> Result<(), Box<dyn Error>> {
         }
         let matches = build_match_entries(match_ids)?;
         let max_matches = matches.len();
-        let prepared = prepare_match_host_for_recovery(
+        prepare_match_host_for_recovery(
             matches,
             max_matches,
             reconnect_grace_ticks,
             MatchHostRecoveryConfig { directory },
         )
-        .await?;
-        serve_prepared_match_host_with_status_and_control_and_shutdown(
-            prepared,
-            RejectMatchControlService,
-            transport_config,
-            status_config,
-            shutdown_receiver,
-        )
-        .await?;
+        .await?
+        .into()
     } else if invite_mode {
         // Invite mode (#61): each match also becomes a moenarch.com lobby whose guests
         // join that same served match over WebRTC.
@@ -99,25 +89,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
         for hosted in match_ids {
             tokio::spawn(invite::share(host.clone(), hosted));
         }
-        serve_live_match_host_with_status_and_control_and_shutdown(
-            host,
-            RejectMatchControlService,
-            transport_config,
-            status_config,
-            shutdown_receiver,
-        )
-        .await?;
+        host.into()
     } else {
-        let host = build_match_host(match_ids, reconnect_grace_ticks)?;
-        serve_match_host_with_status_and_control_and_shutdown(
-            host,
-            RejectMatchControlService,
-            transport_config,
-            status_config,
-            shutdown_receiver,
-        )
+        build_match_host(match_ids, reconnect_grace_ticks)?.into()
+    };
+    MatchHostServer::new(host, transport_config)
+        .status(status_config)
+        .shutdown(shutdown_receiver)
+        .serve()
         .await?;
-    }
 
     Ok(())
 }

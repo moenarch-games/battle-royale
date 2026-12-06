@@ -6,8 +6,8 @@ use battle_royale_core::{
 use battle_royale_game_server::{build_match_host, route_match_id};
 use battle_royale_protocol::{decode_snapshot, encode_command};
 use game_server::{
-    BrowserRoutePrefix, MatchHostWebTransportConfig, WELCOME_BYTES, Welcome, decode_welcome,
-    serve_match_host_with_shutdown,
+    BrowserRoutePrefix, MatchHostServer, MatchHostWebTransportConfig, WELCOME_BYTES, Welcome,
+    decode_welcome,
 };
 use std::{path::PathBuf, process::Command, time::Duration};
 use tokio::sync::mpsc;
@@ -91,11 +91,11 @@ async fn two_real_clients_select_builds_fight_and_receive_the_same_winner() {
             allowed_origins: None,
         };
         let (shutdown, receiver) = mpsc::channel(1);
-        let server = tokio::spawn(serve_match_host_with_shutdown(
-            build_match_host([match_id], 300).unwrap(),
-            config,
-            receiver,
-        ));
+        let server = tokio::spawn(
+            MatchHostServer::new(build_match_host([match_id], 300).unwrap(), config)
+                .shutdown(receiver)
+                .serve(),
+        );
         let endpoint = Endpoint::client(
             ClientConfig::builder()
                 .with_bind_default()
