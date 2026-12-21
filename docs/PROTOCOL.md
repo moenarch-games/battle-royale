@@ -30,7 +30,8 @@ to `add_player_with_build` before admission. The transport's default guest is a
 maximum-level Warden with the shared standard build. Lobby reconfiguration prepares a
 fresh ephemeral character before committing it; no durable character API is used.
 
-The mode accepts shared movement/jump, target selection and social commands; attacks,
+The mode accepts movement, jumping, target selection, drawing or sheathing the
+equipped weapon, and social commands throughout a live player’s participation. Attacks,
 guard, directed strikes and abilities require Combat. Inventory, class-choice,
 progression and spirit-release commands are refused. Selection closes at Drop; an
 eliminated life cannot be edited, revived or reused in the same match. Another match

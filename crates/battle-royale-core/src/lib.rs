@@ -339,11 +339,12 @@ impl BattleRoyaleMatch {
                 )?;
             }
             MatchCommand::Character(command) => {
-                let movement_or_social = matches!(
+                let noncombat = matches!(
                     command,
                     ZoneCommand::Move { .. }
                         | ZoneCommand::Jump
                         | ZoneCommand::Roll
+                        | ZoneCommand::SetWeaponDrawn(_)
                         | ZoneCommand::SelectTarget(_)
                         | ZoneCommand::Chat { .. }
                         | ZoneCommand::Emote(_)
@@ -357,7 +358,7 @@ impl BattleRoyaleMatch {
                         | ZoneCommand::Guard { .. }
                         | ZoneCommand::CancelCast
                 );
-                if !movement_or_social && !(combat && self.phase == MatchPhase::Combat) {
+                if !noncombat && !(combat && self.phase == MatchPhase::Combat) {
                     return Err(MatchError::new(
                         "character command is unavailable in this match phase",
                     ));
