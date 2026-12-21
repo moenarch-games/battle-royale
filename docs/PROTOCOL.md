@@ -59,6 +59,39 @@ zone checkpoint to `ZoneSimulation::from_snapshot` with identical authored conte
 sessions. Recovery reconnects both formerly connected and disconnected sessions;
 transport loss itself does not eliminate a character.
 
+## Client/host compatibility
+
+Mode protocol 3 covers only the Battle Royale envelope. The embedded snapshot begins
+with the locked MMORPG codec's 24-bit `PROTOCOL_ID` (re-exported as
+`battle_royale_protocol::ZONE_PROTOCOL_ID`) and every character command begins with its
+low byte. The MMORPG decoders refuse any other ID, so a host and browser built from
+different MMORPG codecs cannot play together, even if both send mode protocol 3
+(`tests/wire_identity.rs`). Arena content revisions must match as well.
+
+The host reports what a client build must share, read from its compiled crates:
+
+```sh
+cargo run --locked -p battle-royale-game-server --bin battle-royale-host -- --wire-identity
+# {"modeProtocol":3,"zoneProtocolId":…,"arenaContentRevision":"…","rewindArenaContentRevision":"…"}
+```
+
+It also logs the same line to stderr on startup. A launcher or release smoke compares
+it with the browser build's `wireCatalog().protocolId` and arena content revision
+before serving or adopting the pair, and reports both identities when they differ.
+
+To update the pair, move this lockfile to the MMORPG commit the client is built from,
+with the shared foundations that commit locks (physics-engine, rust-kernels,
+game-server):
+
+```sh
+cargo update -p mmorpg-core -p mmorpg-protocol
+cargo update -p physics-engine --precise <mmorpg Cargo.lock revision>
+cargo update -p bvh-kernels --precise <mmorpg Cargo.lock revision>
+```
+
+then run the locked workspace validation here and the MMORPG two-browser smoke
+(`scripts/smoke-browser-battle-royale.py`) with this host binary.
+
 ## Evidence and limits
 
 `composed_match` covers a Firebolt cast/hit, duplicate refusal, mid-cast checkpoint,
