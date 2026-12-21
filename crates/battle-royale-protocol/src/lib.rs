@@ -8,6 +8,9 @@ use mmorpg_core::ZoneCommand;
 use mmorpg_core::{
     ClassChoice, EQUIPMENT_SLOTS, EphemeralCharacterBuild, ItemId, PlayerClass, Sex,
 };
+/// The locked MMORPG codec's identity. Every embedded zone snapshot and character command
+/// carries it, and the MMORPG decoders refuse any other, whatever [`PROTOCOL_VERSION`] says.
+pub use mmorpg_protocol::PROTOCOL_ID as ZONE_PROTOCOL_ID;
 pub use mmorpg_protocol::SheetRevisions;
 use std::{error::Error, fmt};
 

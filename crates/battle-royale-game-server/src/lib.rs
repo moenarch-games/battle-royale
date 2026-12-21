@@ -1,8 +1,11 @@
 #![forbid(unsafe_code)]
 
-use battle_royale_core::{BattleMatchId, BattleRoyaleMatch, MAX_PLAYERS_PER_MATCH, TICK_HZ};
+use battle_royale_core::{
+    BattleMatchId, BattleRoyaleMatch, MAX_PLAYERS_PER_MATCH, MatchError, TICK_HZ, arena,
+};
 use battle_royale_protocol::{
-    SheetRevisions, decode_command, encode_canonical_snapshot, encode_snapshot,
+    PROTOCOL_VERSION, SheetRevisions, ZONE_PROTOCOL_ID, decode_command, encode_canonical_snapshot,
+    encode_snapshot,
 };
 use game_server::{
     GameSimulation, HostError, MatchHost, MatchId, MatchIdError, MatchRuntime, SimulationError,
@@ -92,6 +95,43 @@ impl BattleRoyaleGameServerAdapter {
     #[must_use]
     pub fn into_simulation(self) -> BattleRoyaleMatch {
         self.simulation
+    }
+}
+
+/// What a browser client must share with this host build to play its matches (#67): the
+/// Battle Royale envelope version, the locked MMORPG codec's `PROTOCOL_ID` and the arena
+/// content revision of each per-match option. All are read from the compiled crates, never
+/// recomputed. A matching envelope version alone says nothing about the inner codec.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct WireIdentity {
+    pub mode_protocol: u16,
+    pub zone_protocol_id: u32,
+    pub arena_content_revision: u64,
+    pub rewind_arena_content_revision: u64,
+}
+
+impl WireIdentity {
+    /// The identity this build serves.
+    pub fn of_this_build() -> Result<Self, MatchError> {
+        Ok(Self {
+            mode_protocol: PROTOCOL_VERSION,
+            zone_protocol_id: ZONE_PROTOCOL_ID,
+            arena_content_revision: arena::content_for(false)?.revision(),
+            rewind_arena_content_revision: arena::content_for(true)?.revision(),
+        })
+    }
+
+    /// One JSON object for launchers and smokes to compare with the client build. Content
+    /// revisions are decimal strings, so JavaScript reads them without losing precision.
+    #[must_use]
+    pub fn to_json(&self) -> String {
+        format!(
+            "{{\"modeProtocol\":{},\"zoneProtocolId\":{},\"arenaContentRevision\":\"{}\",\"rewindArenaContentRevision\":\"{}\"}}",
+            self.mode_protocol,
+            self.zone_protocol_id,
+            self.arena_content_revision,
+            self.rewind_arena_content_revision
+        )
     }
 }
 

@@ -235,7 +235,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 [[package]]
 name = "bvh-kernels"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#38dd3f942f3684e183fd5f82d288b127d6dfc624"
+source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#6caa455a7b689bdacf74c4fd276094b80254e39e"
 dependencies = [
  "spatial-kernels",
 ]
@@ -696,7 +696,7 @@ dependencies = [
 [[package]]
 name = "geometry-kernels"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#38dd3f942f3684e183fd5f82d288b127d6dfc624"
+source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#6caa455a7b689bdacf74c4fd276094b80254e39e"
 dependencies = [
  "spatial-kernels",
 ]
@@ -1164,12 +1164,14 @@ dependencies = [
 [[package]]
 name = "mmorpg-core"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5467b8a7475bd8f5615aa213e39c82cb0edc946d"
 dependencies = [
  "libm",
  "serde",
  "serde_json",
+ "serde_path_to_error",
  "sim-combat",
+ "sim-fight",
  "sim-foundation",
  "sim-movement",
  "strum",
@@ -1178,7 +1180,7 @@ dependencies = [
 [[package]]
 name = "mmorpg-protocol"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5467b8a7475bd8f5615aa213e39c82cb0edc946d"
 dependencies = [
  "mmorpg-core",
 ]
@@ -1331,7 +1333,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 [[package]]
 name = "physics-engine"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/physics-engine?branch=main#94f40c8a13c57dfaa66a08934c78acc908e32e5d"
+source = "git+https://github.com/moritzbrantner/physics-engine?branch=main#61e5c10ff45db742328f722e8e9fdf5693f2073e"
 dependencies = [
  "bvh-kernels",
  "geometry-kernels",
@@ -2094,6 +2096,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_path_to_error"
+version = "0.1.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457"
+dependencies = [
+ "itoa",
+ "serde",
+ "serde_core",
+]
+
+[[package]]
 name = "sha1"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2145,16 +2158,26 @@ dependencies = [
 [[package]]
 name = "sim-combat"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5467b8a7475bd8f5615aa213e39c82cb0edc946d"
 dependencies = [
  "sim-foundation",
  "strum",
 ]
 
 [[package]]
+name = "sim-fight"
+version = "0.1.0"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5467b8a7475bd8f5615aa213e39c82cb0edc946d"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "sim-foundation"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5467b8a7475bd8f5615aa213e39c82cb0edc946d"
 dependencies = [
  "libm",
  "physics-engine",
@@ -2165,7 +2188,7 @@ dependencies = [
 [[package]]
 name = "sim-movement"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5ec435f15ea420b02aa42319d1ad949fc21c02dc"
+source = "git+https://github.com/moritzbrantner/mmorpg.git?branch=main#5467b8a7475bd8f5615aa213e39c82cb0edc946d"
 dependencies = [
  "libm",
  "sim-foundation",
@@ -2213,7 +2236,7 @@ dependencies = [
 [[package]]
 name = "spatial-kernels"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#38dd3f942f3684e183fd5f82d288b127d6dfc624"
+source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#6caa455a7b689bdacf74c4fd276094b80254e39e"
 
 [[package]]
 name = "stable_deref_trait"

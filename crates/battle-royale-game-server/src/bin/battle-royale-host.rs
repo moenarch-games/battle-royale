@@ -1,5 +1,7 @@
 use battle_royale_core::BattleMatchId;
-use battle_royale_game_server::{HostedMatch, build_match_entries, build_match_host, invite};
+use battle_royale_game_server::{
+    HostedMatch, WireIdentity, build_match_entries, build_match_host, invite,
+};
 use game_server::{
     BrowserRoutePrefix, DEFAULT_HOST_STATUS_PORT, DEFAULT_RECONNECT_GRACE_TICKS, HostSource,
     LiveMatchHost, MatchHostRecoveryConfig, MatchHostServer, MatchHostStatusConfig,
@@ -31,6 +33,23 @@ impl Error for ConfigError {}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
+    // `--wire-identity` prints what a client build must match and exits (#67), so a launcher
+    // or release smoke compares the actual chosen artifacts before serving anyone.
+    let identity = WireIdentity::of_this_build()?.to_json();
+    match env::args().nth(1).as_deref() {
+        None => {}
+        Some("--wire-identity") => {
+            println!("{identity}");
+            return Ok(());
+        }
+        Some(other) => {
+            return Err(ConfigError(format!(
+                "unknown argument {other:?}; the host is configured by BATTLE_ROYALE_* variables, and --wire-identity prints its wire identity"
+            ))
+            .into());
+        }
+    }
+    eprintln!("battle-royale-host wire identity: {identity}");
     let match_ids = parse_match_ids(&read_string("BATTLE_ROYALE_MATCH_IDS", DEFAULT_MATCH_IDS)?)?;
     let port = read_number("BATTLE_ROYALE_PORT", DEFAULT_PORT)?;
     let status_port = read_number("BATTLE_ROYALE_STATUS_PORT", DEFAULT_HOST_STATUS_PORT)?;
