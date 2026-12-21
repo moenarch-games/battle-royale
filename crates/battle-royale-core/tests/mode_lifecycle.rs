@@ -172,3 +172,61 @@ fn hit_rewind_is_a_per_match_option_that_recovery_keeps() {
     assert!(restored.hit_rewind());
     assert_eq!(restored.snapshot().unwrap(), rewound.snapshot().unwrap());
 }
+
+#[test]
+fn drawing_a_weapon_is_not_an_attack_or_a_loadout_change() {
+    let mut game = BattleRoyaleMatch::new(BattleMatchId::new(1));
+    game.add_player(1).unwrap();
+    game.add_player(2).unwrap();
+    let toggle = |drawn| MatchCommand::Character(ZoneCommand::SetWeaponDrawn(drawn));
+    let swing = MatchCommand::Character(ZoneCommand::Swing {
+        facing: 0,
+        aim: None,
+    });
+    for _ in 0..LOBBY_COUNTDOWN_TICKS {
+        game.advance_tick().unwrap();
+    }
+    assert_eq!(game.phase(), MatchPhase::Drop);
+    game.apply_command(1, 1, toggle(true)).unwrap();
+    game.advance_tick().unwrap();
+    assert!(
+        game.snapshot_for_player(1)
+            .unwrap()
+            .zone
+            .viewer
+            .weapon_drawn
+    );
+    let drawn = game.snapshot().unwrap();
+    assert!(game.apply_command(1, 2, swing).is_err());
+    assert!(game.apply_command(1, 1, toggle(false)).is_err());
+    assert!(
+        game.apply_command(
+            1,
+            2,
+            MatchCommand::Character(ZoneCommand::UnequipItem { equipment_slot: 0 })
+        )
+        .is_err()
+    );
+    assert_eq!(game.snapshot().unwrap(), drawn);
+    let mut restored = BattleRoyaleMatch::from_snapshot(drawn).unwrap();
+    for _ in 0..DROP_DURATION_TICKS {
+        restored.advance_tick().unwrap();
+    }
+    assert_eq!(restored.phase(), MatchPhase::Combat);
+    assert!(
+        restored
+            .snapshot_for_player(1)
+            .unwrap()
+            .zone
+            .viewer
+            .weapon_drawn
+    );
+    restored.apply_command(1, 2, toggle(false)).unwrap();
+    restored.advance_tick().unwrap();
+    let view = restored.snapshot_for_player(1).unwrap();
+    assert!(!view.zone.viewer.weapon_drawn);
+    assert_eq!(view.acknowledged_sequence, 2);
+    restored.remove_player(2);
+    assert_eq!(restored.phase(), MatchPhase::Finished);
+    assert!(restored.apply_command(1, 3, toggle(true)).is_err());
+}
