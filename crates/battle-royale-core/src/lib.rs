@@ -382,11 +382,16 @@ impl BattleRoyaleMatch {
         }
         self.tick = next;
         if self.phase == MatchPhase::Combat {
-            // Observe actual shared combat deaths before applying this tick's storm.
-            for player in self.zone.snapshot()?.players {
-                if player.combat.health == 0 {
-                    self.eliminate_player(player.player_id, EliminationCause::Combat);
-                }
+            // Observe actual shared combat deaths before applying this tick's storm. Both read
+            // the zone directly; a canonical snapshot would copy every character and creature.
+            let dead = self
+                .players
+                .keys()
+                .copied()
+                .filter(|&id| self.zone.player_is_alive(id) == Some(false))
+                .collect::<Vec<_>>();
+            for player_id in dead {
+                self.eliminate_player(player_id, EliminationCause::Combat);
             }
         }
         match self.phase {
@@ -579,20 +584,24 @@ impl BattleRoyaleMatch {
             return Ok(());
         }
         let radius = i128::from(storm.radius);
-        for p in self.zone.snapshot()?.players {
-            if !self.players.get(&p.player_id).is_some_and(|p| p.alive()) {
-                continue;
-            }
-            let position = mmorpg_core::physics::to_units(p.position);
+        let alive = self
+            .players
+            .iter()
+            .filter_map(|(&id, player)| player.alive().then_some(id))
+            .collect::<Vec<_>>();
+        for player_id in alive {
+            let (position, _) = self
+                .zone
+                .player_motion(player_id)
+                .ok_or_else(|| MatchError::new("match character missing from zone"))?;
+            let position = mmorpg_core::physics::to_units(position);
             let dx = i128::from(position[0]) - i128::from(storm.center[0]);
             let dz = i128::from(position[2]) - i128::from(storm.center[1]);
             if dx * dx + dz * dz > radius * radius {
-                let remaining = p.combat.health;
-                let dealt = self
-                    .zone
-                    .apply_environmental_damage(p.player_id, STORM_DAMAGE_PER_TICK)?;
-                if dealt == remaining {
-                    self.eliminate_player(p.player_id, EliminationCause::Storm);
+                self.zone
+                    .apply_environmental_damage(player_id, STORM_DAMAGE_PER_TICK)?;
+                if self.zone.player_is_alive(player_id) == Some(false) {
+                    self.eliminate_player(player_id, EliminationCause::Storm);
                 }
             }
         }
