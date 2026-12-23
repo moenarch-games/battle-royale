@@ -301,3 +301,27 @@ fn the_courtyard_lift_and_bridge_join_the_keep_roof_to_the_wall_walk() {
     assert_height(walker.walk_to(0.0, -4_000.0), WALL_WALK_Y);
     assert_height(walker.walk_to(0.0, -8_400.0), WALL_WALK_Y);
 }
+
+/// Running up the keep ramp while pressing a little toward its inner side, away from the outer
+/// wall, slides along the lift shaft and the edge of the roof opening and on up to the roof. It
+/// used to stop dead where the head meets that edge (physics-engine #653).
+#[test]
+fn the_keep_ramp_can_be_climbed_while_pressing_into_its_inner_side() {
+    for degrees in 1..=4_u32 {
+        let mut walker = Walker::new();
+        walker.walk_to(0.0, -8_800.0);
+        walker.walk_to(0.0, -6_800.0);
+        walker.walk_to(450.0, -2_000.0);
+        walker.walk_to(450.0, -1_000.0);
+        assert_height(walker.walk_to(150.0, -885.0), 0);
+        // The ramp rises toward -x (270 degrees); its inner side lies toward +z.
+        walker.command(1, ((270 + degrees) * 65_536 / 360) as u16);
+        let climbed = (0..300).any(|_| {
+            walker.zone.advance_tick().unwrap();
+            walker.position()[0] < -1_140.0
+        });
+        let at = walker.position();
+        assert!(climbed, "{degrees} degrees: stopped on the ramp at {at:?}");
+        assert_height(at, WALL_WALK_Y);
+    }
+}
