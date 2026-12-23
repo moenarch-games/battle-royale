@@ -235,7 +235,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 [[package]]
 name = "bvh-kernels"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#6caa455a7b689bdacf74c4fd276094b80254e39e"
+source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#0efa82f5f16ebc1ea18b2b7e50dcc5b0b227c859"
 dependencies = [
  "spatial-kernels",
 ]
@@ -696,7 +696,7 @@ dependencies = [
 [[package]]
 name = "geometry-kernels"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#6caa455a7b689bdacf74c4fd276094b80254e39e"
+source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#0efa82f5f16ebc1ea18b2b7e50dcc5b0b227c859"
 dependencies = [
  "spatial-kernels",
 ]
@@ -1333,7 +1333,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 [[package]]
 name = "physics-engine"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/physics-engine?branch=main#61e5c10ff45db742328f722e8e9fdf5693f2073e"
+source = "git+https://github.com/moritzbrantner/physics-engine?branch=main#60d2ef174b3e5b66a63fb3a0759b349c161547f5"
 dependencies = [
  "bvh-kernels",
  "geometry-kernels",
@@ -2236,7 +2236,7 @@ dependencies = [
 [[package]]
 name = "spatial-kernels"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#6caa455a7b689bdacf74c4fd276094b80254e39e"
+source = "git+https://github.com/moritzbrantner/rust-kernels?branch=main#0efa82f5f16ebc1ea18b2b7e50dcc5b0b227c859"
 
 [[package]]
 name = "stable_deref_trait"
