@@ -12,8 +12,8 @@ Battle Royale renderer, inventory or combat engine.
 
 ## Play in the browser
 
-Open [Battle Royale Pages](https://moenarch-games.github.io/battle-royale/) and select
-**Play local practice**. This launches the production [MMORPG Pages](https://moenarch-games.github.io/mmorpg/?activity=battle-royale)
+Open [Battle Royale Pages](https://moenarch-games.github.io/fantasy-arena/) and select
+**Play practice**. This launches the production [MMORPG Pages](https://moenarch-games.github.io/mmorpg/?activity=battle-royale)
 client with `?activity=battle-royale`: pick a class and gear, enter the shared fortress,
 fight stationary training targets and reset. Practice is local to the browser; no
 account, public server, matchmaking or persistent character is needed.

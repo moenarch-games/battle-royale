@@ -4,28 +4,124 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Practice Battle Royale in the shared MMORPG fortress arena, without an account or server.">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="A fantasy battle royale in a castle: one life each, the last player standing wins. Practice alone in your browser, without an account.">
     <title>Battle Royale · Practice Arena</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://moenarch-games.github.io/fantasy-arena/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Battle Royale">
+    <meta property="og:title" content="Battle Royale · Practice Arena">
+    <meta property="og:description" content="A fantasy battle royale in a castle: one life each, the last player standing wins. Practice alone in your browser, without an account.">
+    <meta property="og:url" content="https://moenarch-games.github.io/fantasy-arena/">
+    <meta property="og:image" content="https://moenarch-games.github.io/fantasy-arena/fortress.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="An armoured fighter with a shield facing five barrels and a stone keep inside a walled courtyard.">
+    <meta name="twitter:card" content="summary_large_image">
     <style>
       :root { font-family: system-ui, sans-serif; color: #f1f5f9; background: #0f172a; }
-      body { min-height: 100vh; min-height: 100svh; margin: 0; display: grid; place-items: center; }
-      main { box-sizing: border-box; width: min(100%, 32rem); padding: 2rem; }
-      h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 0 0 1rem; }
-      p { color: #cbd5e1; line-height: 1.6; }
-      .play { display: block; margin: 1.75rem 0; padding: 1rem 1.25rem; border-radius: 0.65rem;
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      main, footer { width: min(100%, 72rem); margin: 0 auto; padding: 2rem; }
+      h1 { font-size: clamp(2rem, 7vw, 3rem); line-height: 1.1; margin: 0 0 1rem; }
+      h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
+      h3 { font-size: 1rem; margin: 0 0 0.5rem; }
+      p, li { color: #cbd5e1; line-height: 1.6; }
+      p { margin: 0 0 1rem; }
+      ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+      strong { color: #f1f5f9; }
+      a { color: #7dd3fc; }
+      a:focus-visible { outline: 3px solid #f8fafc; outline-offset: 4px; }
+      .lead { font-size: 1.125rem; }
+      .play { display: block; margin: 1.5rem 0 1rem; padding: 1rem 1.25rem; border-radius: 0.65rem;
         background: #38bdf8; color: #082f49; font-weight: 700; text-align: center;
         text-decoration: none; }
       .play:hover { background: #7dd3fc; }
-      .play:focus-visible { outline: 3px solid #f8fafc; outline-offset: 4px; }
       .detail { font-size: 0.9rem; }
+      .hero, .more { display: grid; gap: 2rem; }
+      .hero img { display: block; width: 100%; height: auto; border-radius: 0.65rem; }
+      .hero > *, .more > * { min-width: 0; }
+      .more { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #334155; }
+      .controls { display: grid; gap: 1.5rem; }
+      dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; margin: 0; }
+      dt { color: #f1f5f9; }
+      dd { margin: 0; color: #cbd5e1; }
+      kbd { display: inline-block; min-width: 1.6rem; padding: 0.1rem 0.4rem; border: 1px solid #64748b;
+        border-radius: 0.3rem; background: #1e293b; font: inherit; font-size: 0.85rem; text-align: center; }
+      footer { padding-top: 0; }
+      footer a, .host { display: inline-block; padding: 0.6rem 0; }
+      footer a { margin-right: 1.5rem; }
+      @media (max-width: 30rem) { main, footer { padding-inline: 1.25rem; } }
+      @media (min-width: 40rem) { .controls { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 60rem) {
+        main { padding-top: 3.5rem; }
+        .hero { grid-template-columns: 5fr 7fr; align-items: center; gap: 3rem; }
+        .more { grid-template-columns: 5fr 7fr; gap: 3rem; }
+      }
     </style>
   </head>
   <body>
     <main>
-      <h1>Battle Royale</h1>
-      <p>Enter the shared MMORPG fortress. Choose your class and equipment, then fight training targets in your browser.</p>
-      <a class="play" href="https://moenarch-games.github.io/mmorpg/?activity=battle-royale">Play local practice</a>
-      <p class="detail">No account or server required. To play with friends, choose <strong>Hosted match</strong> in the arena setup and provide your own match server.</p>
+      <div class="hero">
+        <div>
+          <h1>Battle Royale</h1>
+          <p class="lead">Fight with sword, bow or spells in a walled castle. Everyone has one life, a storm closes in, and the last player standing wins.</p>
+          <p>Practice is for one player: pick a class and equipment, explore the castle and try your attacks on five barrels. They do not fight back, and there is no storm.</p>
+          <a class="play" href="https://moenarch-games.github.io/mmorpg/?activity=battle-royale">Play practice</a>
+          <p class="detail">No account, nothing is saved. The first start downloads about 60 MB. Works with mouse and keyboard or on a touchscreen, in a browser with WebGL 2.</p>
+        </div>
+        <img src="fortress.jpg" width="1200" height="630" alt="The practice arena: an armoured fighter with a shield, five barrels and a stone keep inside the castle walls.">
+      </div>
+
+      <div class="more">
+        <section aria-labelledby="friends">
+          <h2 id="friends">Play against friends</h2>
+          <p>A real match needs at least two players, and one of you has to run it. There is no public server and no search for opponents.</p>
+          <ol>
+            <li>One player starts the match program on their computer and gets an invite link.</li>
+            <li>Everyone opens the link, picks a class and equipment, and joins. An invited match has room for 16.</li>
+            <li>If you are eliminated, you can change your class and equipment for the next match.</li>
+          </ol>
+          <a class="host" href="https://github.com/moenarch-games/mmorpg/blob/main/docs/BATTLE_ROYALE.md#invite-a-friend-to-a-match-on-your-computer-1418">How to run a match (on GitHub, needs a command line)</a>
+        </section>
+
+        <section aria-labelledby="controls">
+          <h2 id="controls">Controls</h2>
+          <p>You start with your weapon put away. Draw it before you attack.</p>
+          <div class="controls">
+            <div>
+              <h3>Mouse and keyboard</h3>
+              <dl>
+                <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move</dd>
+                <dt>Mouse</dt><dd>Look, after one click on the arena</dd>
+                <dt><kbd>H</kbd></dt><dd>Draw your weapon or put it away</dd>
+                <dt><kbd>Q</kbd></dt><dd>Attack</dd>
+                <dt><kbd>1</kbd> to <kbd>9</kbd></dt><dd>Abilities of your class</dd>
+                <dt>Left click</dt><dd>Select a target</dd>
+                <dt><kbd>Space</kbd> <kbd>F</kbd></dt><dd>Jump, dodge</dd>
+                <dt><kbd>F9</kbd></dt><dd>Restart practice</dd>
+                <dt><kbd>Esc</kbd></dt><dd>Free the mouse and open the menu</dd>
+              </dl>
+            </div>
+            <div>
+              <h3>Touchscreen</h3>
+              <dl>
+                <dt>Left thumb</dt><dd>Drag to move</dd>
+                <dt>Right thumb</dt><dd>Drag to look</dd>
+                <dt>Draw</dt><dd>Draw your weapon; <strong>Attack</strong> then appears</dd>
+                <dt>Target</dt><dd>Select the next target</dd>
+                <dt>Round buttons</dt><dd>Abilities of your class</dd>
+                <dt>Menu</dt><dd>Restart practice, settings, change class</dd>
+              </dl>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
+    <footer>
+      <p class="detail">Battle Royale is a mode of the MMORPG project, so the game opens on that project's page. Use your browser's Back button to return here.</p>
+      <p class="detail"><a href="https://github.com/moenarch-games/fantasy-arena">Source: match rules and server</a><a href="https://github.com/moenarch-games/mmorpg">Source: game</a></p>
+    </footer>
   </body>
 </html>
