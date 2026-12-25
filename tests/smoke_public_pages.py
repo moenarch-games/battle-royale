@@ -14,6 +14,12 @@ ENTRY = "https://moenarch-games.github.io/fantasy-arena/"
 GAME = "https://moenarch-games.github.io/mmorpg/?activity=battle-royale"
 EVIDENCE = Path("artifacts/pages-smoke")
 
+# Software rendering draws about one frame a second, and the client sends a player's action with one
+# frame and shows its result some frames later: selecting a target took about 5 s, Playwright's default
+# wait. Loading the world can take longer than that too.
+WAIT_MS = 60_000
+expect.set_options(timeout=WAIT_MS)
+
 
 def walk_with_touch(context, page):
     session = context.new_cdp_session(page)
@@ -36,6 +42,7 @@ def check(browser, name, mobile):
         device_scale_factor=1,
         reduced_motion="reduce",
     )
+    context.set_default_timeout(WAIT_MS)
     page = context.new_page()
     page_errors = []
     console_errors = []
@@ -65,7 +72,7 @@ def check(browser, name, mobile):
         expect(page).to_have_url(GAME)
 
         start = page.get_by_role("button", name=re.compile("^Start practice"))
-        expect(start).to_be_enabled(timeout=60_000)
+        expect(start).to_be_enabled()
         if mobile:
             start.tap()
         else:
