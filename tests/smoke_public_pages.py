@@ -10,7 +10,7 @@ import re
 from playwright.sync_api import expect, sync_playwright
 
 
-ENTRY = "https://moenarch-games.github.io/battle-royale/"
+ENTRY = "https://moenarch-games.github.io/fantasy-arena/"
 GAME = "https://moenarch-games.github.io/mmorpg/?activity=battle-royale"
 EVIDENCE = Path("artifacts/pages-smoke")
 
@@ -56,7 +56,7 @@ def check(browser, name, mobile):
     try:
         response = page.goto(ENTRY, wait_until="domcontentloaded", timeout=30_000)
         assert response and response.status == 200, f"{ENTRY} returned {response.status if response else 'no response'}"
-        play = page.get_by_role("link", name="Play local practice")
+        play = page.get_by_role("link", name="Play practice")
         expect(play).to_be_visible()
         if mobile:
             play.tap()
@@ -75,24 +75,28 @@ def check(browser, name, mobile):
 
         if mobile:
             expect(page.get_by_role("button", name="Target", exact=True)).to_be_visible()
+            # The character enters with the weapon put away; Attack appears once it is drawn.
+            page.get_by_role("button", name="Draw weapon", exact=True).tap()
             expect(page.get_by_role("button", name="Attack", exact=True)).to_be_visible()
             walk_with_touch(context, page)
             page.get_by_role("button", name="Target", exact=True).tap()
+            expect(page.locator("#unit-status")).to_contain_text("Target: Training Target")
         else:
             page.locator("#world").focus()
             page.keyboard.down("KeyW")
             page.wait_for_timeout(5_000)
             page.keyboard.up("KeyW")
-            page.keyboard.press("Tab")
+            # No key selects a target on the desktop (mmorpg #1318); H draws the weapon.
+            page.keyboard.press("KeyH")
+            expect(page.locator(".weapon-mode")).to_have_attribute("data-mode", "combat")
 
-        expect(page.locator("#unit-status")).to_contain_text("Target: Training Target")
         page.screenshot(path=str(EVIDENCE / f"{name}.png"), full_page=True)
         assert any(".wasm" in url for url in loaded_assets), "MMORPG WASM asset did not load"
         assert any("/assets/" in url and ".js" in url for url in loaded_assets), "MMORPG JS assets did not load"
         assert not bad_assets, f"Failed MMORPG assets: {bad_assets}"
         assert not page_errors, f"JavaScript exceptions: {page_errors}"
         assert not console_errors, f"Browser console errors: {console_errors}"
-        print(f"{name}: entry, practice, movement, targeting, assets and console passed")
+        print(f"{name}: entry, practice, movement, {'targeting' if mobile else 'drawing the weapon'}, assets and console passed")
     finally:
         context.close()
 
