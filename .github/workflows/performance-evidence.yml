@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-    uses: moritzbrantner/reusable-workflows/.github/workflows/performance-validation.yml@728fffa13c451766d08f06e6c7d7950a4de57b3d
+    uses: moritzbrantner/reusable-workflows/.github/workflows/performance-validation.yml@805e17fed9fd6ebe1fbe22a818bfc7c9209b735f # main
     with:
       bun_version: ""
       node_version: ""

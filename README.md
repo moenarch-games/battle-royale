@@ -136,7 +136,7 @@ repository provides no competing UI stack.
 MMORPG depends on this repository's `main` in turn. The committed `Cargo.lock` fixes the
 commit every build uses; updating it (`cargo update`) moves the foundations forward together.
 
-- reusable validation workflow: `728fffa13c451766d08f06e6c7d7950a4de57b3d`
+- reusable validation workflow: pinned in `.github/workflows/validate.yml`; Renovate moves the pin
 - Performance Evidence contract: `a1b21d34f04e5b3b2324f6c0300459e70380edd2`
 
 The former direct `physics-engine` dependency is removed. Combat and temporary-build
